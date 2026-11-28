@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BLE Controller</title>
+  <style>
+    body { font: 18px system-ui, sans-serif; max-width: 480px; margin: 32px auto; padding: 0 16px; }
+    button { font: inherit; padding: 12px 18px; margin: 6px 4px 6px 0; }
+    #value { font-weight: bold; }
+    .controls { text-align: center; }
+  </style>
+</head>
+<body>
+  <h1>BLE Controller</h1>
+
+  <button id="connectBtn">Connect</button>
+  <button id="disconnectBtn" disabled>Disconnect</button>
+
+  <p id="status">Not connected</p>
+
+  <div class="controls">
+    <button id="onBtn" disabled>On</button>
+    <button id="offBtn" disabled>Off</button>
+  </div>
+
+  <script>
+    // const SERVICE_UUID = "00001811-0000-1000-8000-00805f9b34fb";
+    // const CHARACTERISTIC_UUID = "00001811-0000-1000-8000-00805f9b34fb";
+    const SERVICE_UUID = "e2c56db5-dffb-48d2-b060-d0f5a71096e0";
+    const CHARACTERISTIC_UUID = "e2c56db5-dffb-48d2-b060-d0f5a71096e1";
+
+    let device;
+    let characteristic;
+
+    const connectBtn = document.getElementById("connectBtn");
+    const disconnectBtn = document.getElementById("disconnectBtn");
+    const onBtn = document.getElementById("onBtn");
+    const offBtn = document.getElementById("offBtn");
+    const statusEl = document.getElementById("status");
+
+    function setConnected(connected) {
+      connectBtn.disabled = connected;
+      disconnectBtn.disabled = !connected;
+      onBtn.disabled = !connected;
+      offBtn.disabled = !connected;
+    }
+
+    connectBtn.addEventListener("click", async () => {
+      try {
+        if (!navigator.bluetooth) {
+          throw new Error("Web Bluetooth is not available. Use Chrome on Android over HTTPS.");
+        }
+
+        statusEl.textContent = "Selecting device...";
+        device = await navigator.bluetooth.requestDevice({
+		// filters: [{ services: [SERVICE_UUID] }]
+		acceptAllDevices: true,
+		optionalServices: [SERVICE_UUID],
+        });
+
+        device.addEventListener("gattserverdisconnected", () => {
+          characteristic = null;
+          setConnected(false);
+          statusEl.textContent = "Disconnected";
+        });
+
+        statusEl.textContent = "Connecting...";
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService(SERVICE_UUID);
+        characteristic = await service.getCharacteristic(CHARACTERISTIC_UUID);
+
+        setConnected(true);
+        statusEl.textContent = `Connected to ${device.name || "device"}`;
+
+      } catch (error) {
+        statusEl.textContent = `Error: ${error.message}`;
+        setConnected(false);
+      }
+    });
+
+    disconnectBtn.addEventListener("click", () => {
+      if (device?.gatt.connected) device.gatt.disconnect();
+    });
+
+    async function writeValue(value) {
+      try {
+        if (!characteristic) throw new Error("Not connected");
+
+        // Sends one byte: 0x01 for On, 0x00 for Off.
+        const data = new Uint8Array([value]);
+        await characteristic.writeValue(data);
+        statusEl.textContent = `Sent ${value}`;
+      } catch (error) {
+        statusEl.textContent = `Write error: ${error.message}`;
+      }
+    }
+
+    onBtn.addEventListener("click", () => writeValue(1));
+    offBtn.addEventListener("click", () => writeValue(0));
+  </script>
+</body>
+</html>
