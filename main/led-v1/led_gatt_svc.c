@@ -37,15 +37,14 @@ const ble_uuid128_t led_chr_uuid = BLE_UUID128_INIT(0xe1, 0x96, 0x10, 0xa7,
                                                      0xf5, 0xd0, 0x60, 0xb0,
                                                      0xd2, 0x48, 0xfb, 0xdf,
                                                      0xb5, 0x6d, 0xc5, 0xe2);
+int led_chr_recv(uint8_t *data, int len);
 
 int led_chr_access(uint16_t conn_handle, uint16_t attr_handle,
                    struct ble_gatt_access_ctxt *ctxt, void *arg)
 {
-    /* Local variables */
     int rc = 0;
 
     /* Handle access events */
-    /* Note: LED characteristic is write only */
     switch (ctxt->op) {
 
     /* Write characteristic event */
@@ -55,27 +54,19 @@ int led_chr_access(uint16_t conn_handle, uint16_t attr_handle,
             ESP_LOGI(TAG, "characteristic write; conn_handle=%d attr_handle=%d",
                      conn_handle, attr_handle);
         } else {
-            ESP_LOGI(TAG,
-                     "characteristic write by nimble stack; attr_handle=%d",
+            ESP_LOGI(TAG, "characteristic write by nimble stack; attr_handle=%d",
                      attr_handle);
         }
 
         /* Verify attribute handle */
         if (attr_handle == led_chr_val_handle) {
-            /* Verify access buffer length */
-            if (ctxt->om->om_len == 1) {
-                /* Turn the LED on or off according to the operation bit */
-                if (ctxt->om->om_data[0]) {
-                    led_on();
-                    ESP_LOGI(TAG, "led turned on!");
-                } else {
-                    led_off();
-                    ESP_LOGI(TAG, "led turned off!");
-                }
-            } else {
-                goto error;
+
+            rc = led_chr_recv(ctxt->om->om_data, ctxt->om->om_len);
+            if (!rc) {
+                return rc;
             }
-            return rc;
+            goto error;
+
         }
         goto error;
 
@@ -85,9 +76,28 @@ int led_chr_access(uint16_t conn_handle, uint16_t attr_handle,
     }
 
 error:
-    ESP_LOGE(TAG,
-             "unexpected access operation to led characteristic, opcode: %d",
+    ESP_LOGE(TAG, "unexpected access operation to led characteristic, opcode: %d",
              ctxt->op);
     return BLE_ATT_ERR_UNLIKELY;
 }
+
+int led_chr_recv(uint8_t *data, int len)
+{
+    /* Verify access buffer length */
+    if (len == 1) {
+        /* Turn the LED on or off according to the operation bit */
+        if (data[0]) {
+            led_on();
+            ESP_LOGI(TAG, "led turned on!");
+        } else {
+            led_off();
+            ESP_LOGI(TAG, "led turned off!");
+        }
+    } else {
+        return 1;
+    }
+
+    return 0;
+}
+
 
