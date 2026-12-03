@@ -21,7 +21,7 @@
 #include "heart_rate_gatt_svc.h"
 #endif
 
-#if CONFIG_APP_LED_V1
+#if CONFIG_APP_LED_V1 || CONFIG_APP_LED_V2
 #include "led_gatt_svc.h"
 #endif
 
@@ -33,7 +33,7 @@ static const struct ble_gatt_svc_def gatt_svr_svcs[] = {
     HEART_RATE_GATT_SVR_SVCS(),
 #endif
 
-#if CONFIG_APP_LED_V1
+#if CONFIG_APP_LED_V1 || CONFIG_APP_LED_V2
     LED_GATT_SVR_SVCS(),
 #endif
 

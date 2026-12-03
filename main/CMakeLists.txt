@@ -11,6 +11,12 @@ if(CONFIG_APP_LED_V1)
     list(APPEND srcs "${led_files}")
 endif()
 
+if(CONFIG_APP_LED_V2)
+    list(APPEND include_dirs "./led-v2")
+    file(GLOB led_files "./led-v2/*.c")
+    list(APPEND srcs "${led_files}")
+endif()
+
 if(CONFIG_APP_HEART_RATE)
     list(APPEND include_dirs "./heart_rate")
     file(GLOB heart_rate_files "./heart_rate/*.c")

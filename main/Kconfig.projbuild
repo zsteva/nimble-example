@@ -35,7 +35,9 @@ menu "Example Configuration"
         config APP_LED_NO
             bool "no led app"
         config APP_LED_V1
-            bool "v1 YESNO"
+            bool "v1 write only"
+        config APP_LED_V2
+            bool "v1 write & read"
     endchoice
 
     config APP_HEART_RATE
