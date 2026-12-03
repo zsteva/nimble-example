@@ -26,6 +26,8 @@
 #include "heart_rate.h"
 #endif
 
+#include "driver/gpio.h"
+
 #define TAG "main"
 
 /* Library function declarations */
@@ -105,6 +107,28 @@ void app_main(void) {
         ESP_LOGE(TAG, "failed to initialize nvs flash, error code: %d ", ret);
         return;
     }
+
+#if 0
+#undef CONFIG_BLINK_GPIO
+#define CONFIG_BLINK_GPIO GPIO_NUM_2
+
+    gpio_reset_pin(CONFIG_BLINK_GPIO);
+    gpio_set_direction(CONFIG_BLINK_GPIO, GPIO_MODE_OUTPUT);
+
+#define LOOP_PERIOD (1000 / portTICK_PERIOD_MS)
+
+    while (1) {
+        ESP_LOGI(TAG, "LED OFF");
+        gpio_set_level(CONFIG_BLINK_GPIO, 0);
+        vTaskDelay(LOOP_PERIOD);
+
+        ESP_LOGI(TAG, "LED ON");
+        gpio_set_level(CONFIG_BLINK_GPIO, 1);
+        vTaskDelay(LOOP_PERIOD);
+    }
+
+    while (1);
+#endif
 
     /* NimBLE stack initialization */
     ret = nimble_port_init();
