@@ -1,5 +1,31 @@
 menu "Example Configuration"
 
+    choice BT_AUTH_TYPE
+        prompt "I/O Capabilities for BT authentication"
+        default BT_AUTH_TYPE_NO_IO
+        help
+            I/O capability of device.
+
+        config BT_AUTH_TYPE_DISP_ONLY
+            bool "DISPLAY ONLY"
+        config BT_AUTH_TYPE_DISP_YES_NO
+            bool "DISPLAY YESNO"
+        config BT_AUTH_TYPE_KEYBOARD_ONLY
+            bool "KEYBOARD ONLY"
+        config BT_AUTH_TYPE_NO_IO
+            bool "Just works"
+        config BT_AUTH_TYPE_KEYBOARD_DISP
+            bool "Both KEYBOARD & DISPLAY"
+    endchoice
+
+    config BT_AUTH_TYPE_ID
+        int
+        default 0 if BT_AUTH_TYPE_DISP_ONLY
+        default 1 if BT_AUTH_TYPE_DISP_YES_NO
+        default 2 if BT_AUTH_TYPE_KEYBOARD_ONLY
+        default 3 if BT_AUTH_TYPE_NO_IO
+        default 4 if BT_AUTH_TYPE_KEYBOARD_DISP
+
     choice APP_LED
         prompt "Enable led application"
         default APP_LED_NO

@@ -59,7 +59,8 @@ static void nimble_host_config_init(void) {
     ble_hs_cfg.store_status_cb = ble_store_util_status_rr;
 
     /* Security manager configuration */
-    ble_hs_cfg.sm_io_cap = BLE_HS_IO_DISPLAY_ONLY;
+    // ble_hs_cfg.sm_io_cap = BLE_HS_IO_DISPLAY_ONLY;
+    ble_hs_cfg.sm_io_cap = CONFIG_BT_AUTH_TYPE_ID;
     ble_hs_cfg.sm_bonding = 1;
     ble_hs_cfg.sm_mitm = 1;
     ble_hs_cfg.sm_our_key_dist |= BLE_SM_PAIR_KEY_DIST_ENC | BLE_SM_PAIR_KEY_DIST_ID;
